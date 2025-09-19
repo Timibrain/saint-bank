@@ -2,6 +2,7 @@
 
 import { signIn } from 'next-auth/react';
 import { useState } from 'react';
+import Link from 'next/link'; // Import Link
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
@@ -62,6 +63,9 @@ export default function LoginPage() {
                     <img src="https://www.svgrepo.com/show/513008/twitter-154.svg" alt="Twitter" className="w-5 h-5" />
                     Sign in with Twitter
                 </button>
+                <p className="text-center text-sm mt-4">
+                    Don't have an account? <Link href="/register" className="text-blue-600">Sign Up</Link>
+                </p>
             </div>
         </div>
     );

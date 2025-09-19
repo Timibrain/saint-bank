@@ -1,6 +1,7 @@
-// src/components/UserButton.tsx
+'use client'; // <-- 1. Convert this to a Client Component
 
-import { auth, signIn, signOut } from "@/app/api/auth/[...nextauth]/route";
+import { useSession } from "next-auth/react";
+import { signInAction, signOutAction } from "@/app/actions"; // <-- 2. Import the new actions
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -12,18 +13,18 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export async function UserButton() {
-    const session = await auth(); // Get the current session on the server
+export function UserButton() {
+    const { data: session, status } = useSession(); // <-- 3. Use the client-side hook
+
+    if (status === "loading") {
+        // Show a loading state while session is being fetched
+        return <div className="h-8 w-8 rounded-full bg-gray-200 animate-pulse"></div>;
+    }
 
     // If the user is not logged in, show a "Sign In" button
     if (!session?.user) {
         return (
-            <form
-                action={async () => {
-                    "use server";
-                    await signIn();
-                }}
-            >
+            <form action={signInAction}>
                 <Button type="submit">Sign In</Button>
             </form>
         );
@@ -51,12 +52,7 @@ export async function UserButton() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                    <form
-                        action={async () => {
-                            "use server";
-                            await signOut();
-                        }}
-                    >
+                    <form action={signOutAction}>
                         <button type="submit" className="w-full text-left">
                             Sign Out
                         </button>
